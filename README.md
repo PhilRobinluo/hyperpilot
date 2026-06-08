@@ -4,6 +4,8 @@ HyperPilot 是一个免费的 macOS 菜单栏快捷键增强器，用 Swift/AppK
 
 它的目标不是一次性完整复制 Karabiner-Elements，而是先用一个轻量、可读、可自定义的本机 App 覆盖最常用的效率键盘层：
 
+项目主页：https://luolaoshi.club/hyperpilot
+
 - `Caps Lock` 作为 Hyper 模式键
 - `Hyper + F/S/E/D` 控制方向
 - `Hyper + J/L/K/I` 做选择移动
