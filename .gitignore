@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+dist/
+.codex/
+*.xcuserdata/
+*.xcodeproj/
+*.xcworkspace/
+*.app/
+*.dSYM/
+*.log
+Package.resolved
+.swiftpm/
+DerivedData/
