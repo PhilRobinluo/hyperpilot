@@ -10,6 +10,8 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG_DIR="$HOME/.config/hyperpilot"
 
 cd "$ROOT"
+mkdir -p "$ROOT/dist" "$ROOT/.build"
+touch "$ROOT/dist/.metadata_never_index" "$ROOT/.build/.metadata_never_index"
 
 echo "==> Building HyperPilot"
 swift test
@@ -26,6 +28,8 @@ rm -rf "$BUNDLE_DST"
 cp -R "$BUNDLE_SRC" "$BUNDLE_DST"
 xattr -cr "$BUNDLE_DST"
 /usr/bin/codesign --force --deep --sign - --identifier "$LABEL" --requirements '=designated => identifier "club.luolaoshi.hyperpilot"' "$BUNDLE_DST" >/dev/null
+rm -rf "$BUNDLE_SRC"
+touch "$ROOT/dist/.metadata_never_index"
 
 mkdir -p "$HOME/Library/LaunchAgents" "$LOG_DIR"
 cat > "$PLIST" <<PLIST

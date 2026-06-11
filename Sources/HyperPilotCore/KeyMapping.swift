@@ -28,6 +28,23 @@ public enum KeyMapping {
         keyCodesByName[name.normalizedKeyName]
     }
 
+    public static let canonicalNamesByKeyCode: [Int64: String] = {
+        var names: [Int64: String] = [:]
+        for (name, keyCode) in keyCodesByName {
+            names[keyCode] = name.normalizedKeyName
+        }
+        for preferred in ["space", "return", "delete"] {
+            if let keyCode = keyCodesByName[preferred] {
+                names[keyCode] = preferred
+            }
+        }
+        return names
+    }()
+
+    public static func keyName(for keyCode: Int64) -> String? {
+        canonicalNamesByKeyCode[keyCode]
+    }
+
     public static func normalizedModifiers(_ names: [String]) -> [String] {
         names.map(\.normalizedKeyName).filter { modifierFlagsByName[$0] != nil }.sorted()
     }
@@ -35,13 +52,23 @@ public enum KeyMapping {
 
 public extension String {
     var normalizedKeyName: String {
-        lowercased()
+        let normalized = lowercased()
             .replacingOccurrences(of: " ", with: "_")
             .replacingOccurrences(of: "-", with: "_")
             .replacingOccurrences(of: "cmd", with: "command")
             .replacingOccurrences(of: "ctrl", with: "control")
             .replacingOccurrences(of: ";", with: "semicolon")
             .replacingOccurrences(of: ",", with: "comma")
+        switch normalized {
+        case "spacebar":
+            return "space"
+        case "return_or_enter":
+            return "return"
+        case "delete_or_backspace":
+            return "delete"
+        default:
+            return normalized
+        }
     }
 }
 

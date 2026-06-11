@@ -39,6 +39,13 @@ public struct ConfigStore: Sendable {
         let data = try JSONEncoder.hyperPilot.encode(config)
         try data.write(to: configURL, options: [.atomic])
     }
+
+    public func updateEnabled(_ enabled: Bool) throws -> HyperPilotConfig {
+        var config = try loadOrCreateDefault()
+        config.enabled = enabled
+        try save(config)
+        return config
+    }
 }
 
 public extension JSONDecoder {
@@ -54,4 +61,3 @@ public extension JSONEncoder {
         return encoder
     }
 }
-

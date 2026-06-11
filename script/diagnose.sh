@@ -6,7 +6,13 @@ LABEL="club.luolaoshi.hyperpilot"
 LOG_DIR="$HOME/.config/hyperpilot"
 
 echo "== HyperPilot process =="
-pgrep -afil HyperPilot || true
+if pids="$(pgrep -x HyperPilot 2>/dev/null)"; then
+  for pid in $pids; do
+    ps -p "$pid" -o pid=,comm=,args=
+  done
+else
+  echo "No HyperPilot app process"
+fi
 echo
 echo "Expected running app path:"
 echo "  /Applications/HyperPilot.app/Contents/MacOS/HyperPilot"

@@ -10,8 +10,8 @@ public struct HyperPilotConfig: Codable, Equatable, Sendable {
 
     public init(
         enabled: Bool = true,
-        hyperKey: String = "caps_lock",
-        hyperMode: HyperMode = .toggle,
+        hyperKey: String = "none",
+        hyperMode: HyperMode = .disabled,
         mouseStep: Int = 15,
         largeMouseStep: Int = 100,
         bindings: [BindingRule] = HyperPilotConfig.defaultBindings
@@ -25,7 +25,8 @@ public struct HyperPilotConfig: Codable, Equatable, Sendable {
     }
 }
 
-public enum HyperMode: String, Codable, Equatable, Sendable {
+public enum HyperMode: String, Codable, Equatable, CaseIterable, Sendable {
+    case disabled
     case toggle
     case hold
 }
@@ -156,6 +157,13 @@ public struct OpenAppAction: Equatable, Sendable {
 }
 
 public extension HyperPilotConfig {
+    var handlesDirectHyperKey: Bool {
+        guard hyperMode != .disabled else {
+            return false
+        }
+        return hyperKey.normalizedKeyName != "caps_lock"
+    }
+
     static let defaultBindings: [BindingRule] = [
         BindingRule(trigger: "hyper+f", action: .key(KeyAction(key: "right_arrow")), description: "Move cursor right"),
         BindingRule(trigger: "hyper+s", action: .key(KeyAction(key: "left_arrow")), description: "Move cursor left"),
@@ -170,7 +178,10 @@ public extension HyperPilotConfig {
         BindingRule(trigger: "hyper+a", action: .key(KeyAction(key: "left_arrow", modifiers: ["command"])), description: "Line start"),
         BindingRule(trigger: "hyper+g", action: .key(KeyAction(key: "right_arrow", modifiers: ["command"])), description: "Line end"),
         BindingRule(trigger: "hyper+q", action: .key(KeyAction(key: "left_arrow", modifiers: ["control"])), description: "Move by word/block left"),
-        BindingRule(trigger: "hyper+t", action: .key(KeyAction(key: "right_arrow", modifiers: ["control"])), description: "Move by word/block right"),
+        BindingRule(trigger: "hyper+t", action: .key(KeyAction(key: "right_arrow", modifiers: ["control"])), description: "Move by word/block right")
+    ]
+
+    static let optionalMouseBindings: [BindingRule] = [
         BindingRule(trigger: "option+j", action: .mouseMove(MouseMoveAction(x: -100, y: 0)), description: "Mouse left large"),
         BindingRule(trigger: "option+l", action: .mouseMove(MouseMoveAction(x: 100, y: 0)), description: "Mouse right large"),
         BindingRule(trigger: "option+i", action: .mouseMove(MouseMoveAction(x: 0, y: -100)), description: "Mouse up large"),
@@ -184,4 +195,3 @@ public extension HyperPilotConfig {
         BindingRule(trigger: "option+n", action: .key(KeyAction(key: "page_down")), description: "Page down")
     ]
 }
-

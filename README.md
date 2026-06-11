@@ -2,24 +2,26 @@
 
 HyperPilot 是一个免费的 macOS 菜单栏快捷键增强器，用 Swift/AppKit 实现。
 
-它的目标不是一次性完整复制 Karabiner-Elements，而是先用一个轻量、可读、可自定义的本机 App 覆盖最常用的效率键盘层：
+它的目标不是一次性完整复制 Karabiner-Elements，而是先用一个轻量、可读、可自定义的本机 App 执行最常用的效率键盘层。当前推荐与 Karabiner-Elements 协同使用：Karabiner 负责把 `Caps Lock` 变成 Hyper 组合键，HyperPilot 负责执行具体动作。
 
 项目主页：https://luolaoshi.club/hyperpilot
 
-- `Caps Lock` 作为 Hyper 模式键
+- 识别 `Command+Control+Option+Shift` 作为 Hyper 层
 - `Hyper + F/S/E/D` 控制方向
 - `Hyper + J/L/K/I` 做选择移动
-- `Option + J/L/I/K/H/;/8/,` 控制鼠标移动
-- `Option + U` 鼠标左键点击
 - 菜单栏启用/停用、重载配置、打开配置文件
+- 菜单栏配置面板，可编辑启用状态、Hyper 键模式和绑定规则
+- 菜单栏启用/停用会同步保存到配置文件，重载或重启后保持一致
 
 ## 当前状态
 
 - 已实现 macOS 菜单栏常驻 App。
 - 已实现 JSON 配置文件。
+- 已实现基础配置面板，支持新增、删除、保存、重载快捷键绑定。
 - 已实现键盘 Event Tap 和鼠标事件模拟。
 - 已实现诊断脚本和真实输入自测脚本。
-- 当前 `Caps Lock` 默认是 `toggle` 模式：按一下进入 Hyper，再按一下退出 Hyper。
+- 当前默认不直接接管 `Caps Lock`，避免触发系统大写锁定或 Hyper toggle 误触发。
+- `Option + ...` 鼠标移动层不再默认启用，可按需在配置中自行添加。
 
 ## 系统要求
 
@@ -40,8 +42,8 @@ HyperPilot 是一个免费的 macOS 菜单栏快捷键增强器，用 Swift/AppK
 ```json
 {
   "enabled": true,
-  "hyperKey": "caps_lock",
-  "hyperMode": "toggle",
+  "hyperKey": "none",
+  "hyperMode": "disabled",
   "bindings": [
     {
       "trigger": "hyper+f",
@@ -53,8 +55,9 @@ HyperPilot 是一个免费的 macOS 菜单栏快捷键增强器，用 Swift/AppK
 
 `hyperMode` 当前支持：
 
-- `toggle`：按一次 Caps Lock 开启 Hyper，再按一次关闭。
-- `hold`：为后续 F18/底层键方案准备；Caps Lock 在普通 Event Tap 下不能保证完整按住体验。
+- `disabled`：默认模式，不直接监听某个 Hyper 键，只识别 Karabiner 发出的四修饰键 Hyper 组合。
+- `hold`：保留给后续非 Caps Lock 的按住式 Hyper 键。
+- `toggle`：兼容旧配置，不推荐使用；`caps_lock + toggle` 会被安全禁用，避免误触发和大写锁定问题。
 
 ## 构建和运行
 
@@ -77,6 +80,8 @@ HyperPilot 是一个免费的 macOS 菜单栏快捷键增强器，用 Swift/AppK
 - Privacy & Security -> Accessibility
 - Privacy & Security -> Input Monitoring
 
+诊断日志还会检查 `PostEvent` 权限；它通常随 Accessibility 授权生效，用于让 HyperPilot 发送方向键等模拟输入。
+
 诊断：
 
 ```bash
@@ -89,12 +94,12 @@ HyperPilot 是一个免费的 macOS 菜单栏快捷键增强器，用 Swift/AppK
 ./script/self_test.sh
 ```
 
-它会模拟两条路径：
+它会临时切到安全的 Karabiner 协同配置，启动已安装的 `/Applications/HyperPilot.app` 自测入口，模拟一条路径：
 
-- `Command+Control+Option+Shift+F`
-- `Caps Lock` 进入 Hyper 后触发 `Hyper+F`
+- 当前配置里的全部 `Hyper + ...` 绑定，对应 `Command+Control+Option+Shift+...`
 
 然后检查 `~/.config/hyperpilot/status.log` 是否出现执行记录。
+自测结束后会恢复原配置，并按原运行状态收尾。
 
 卸载：
 
@@ -151,7 +156,7 @@ HyperPilot 是一个免费的 macOS 菜单栏快捷键增强器，用 Swift/AppK
 ## 路线图
 
 - 图形化配置面板
-- 更接近 Karabiner 的按住式 Hyper
+- 更安全的 Caps Lock 接管方案
 - 导入 Karabiner/Keyboard Maestro 配置
 - 更好的菜单栏状态与诊断信息
 - DMG 打包和正式签名
